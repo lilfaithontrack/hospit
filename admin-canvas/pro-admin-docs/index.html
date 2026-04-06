@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HMS Admin — MichuTech</title>
+    <meta name="description" content="Hospital Management System Admin Dashboard by MichuTech" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac', 400: '#4ade80', 500: '#22c55e', 600: '#16a34a', 700: '#15803d', 800: '#166534', 900: '#14532d' }
+                    },
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <style>
+        .sidebar-link.active {
+            background: linear-gradient(90deg, #16a34a, #15803d);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(22, 163, 74, .35);
+        }
+
+        .sidebar-link:not(.active):hover {
+            background: rgba(22, 163, 74, .1);
+            color: #15803d;
+        }
+
+        .stat-card {
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, .1);
+        }
+
+        .bar {
+            transition: height .8s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f0fdf4;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #86efac;
+            border-radius: 9px;
+        }
+
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .4
+            }
+        }
+
+        #sidebar {
+            transition: transform .3s ease;
+        }
+
+        #overlay {
+            transition: opacity .3s ease;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 font-sans antialiased flex min-h-screen overflow-x-hidden">
+
+    <!-- ───────────────────────────── SIDEBAR ────────────────────────────── -->
+    <aside id="sidebar"
+        class="fixed z-40 top-0 left-0 h-full w-64 bg-white border-r border-brand-100 flex flex-col shadow-xl -translate-x-full lg:translate-x-0">
+        <!-- Logo -->
+        <div
+            class="flex items-center gap-3 px-6 py-5 border-b border-brand-100 bg-gradient-to-r from-brand-700 to-brand-600">
+            <div class="w-9 h-9 bg-white/20 rounded-xl flex items-center justify-center">
+                <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-7 3a1 1 0 011 1v3h3a1 1 0 010 2h-3v3a1 1 0 01-2 0v-3H8a1 1 0 010-2h3V7a1 1 0 011-1z" />
+                </svg>
+            </div>
+            <div>
+                <p class="text-white font-bold text-sm leading-none">MichuTech HMS</p>
+                <p class="text-brand-200 text-xs mt-0.5">Admin Panel v2.0</p>
+            </div>
+            <button onclick="toggleSidebar()" class="ml-auto lg:hidden text-white/70 hover:text-white">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Nav -->
+        <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
+            <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Overview</p>
+            <a href="#"
+                class="sidebar-link active flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" />
+                </svg>Dashboard
+            </a>
+            <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mt-4 mb-2">Patient Care</p>
+            <a href="#"
+                class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 transition-all">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+                </svg>Patients
+                <span
+                    class="ml-auto bg-brand-100 text-brand-700 text-xs px-2 py-0.5 rounded-full font-semibold">248</span>
+            </a>
+            <a href="#"
+                class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 transition-all">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z" />
+                </svg>Appointments
+                <span class="ml-auto w-2 h-2 rounded-full bg-orange-400 pulse-dot"></span>
+            </a>
+            <a href="#"
+                class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 transition-all">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M20 6h-2.18c.07-.44.18-.88.18-1.34C18 2.55 15.45 0 12 0 8.55 0 6 2.55 6 4.66c0 .46.11.9.18 1.34H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM12 2c1.68 0 4 1.09 4 2.66C16 5.48 14.11 6 12 6s-4-.52-4-1.34C8 3.09 10.32 2 12 2zm1 11v2h2v2h-2v2h-2v-2H9v-2h2v-2H9v-2h2V9h2v2h2v2h-2z" />
+                </svg>OPD / IPD
+            </a>
+            <a href="#"
+                class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 transition-all">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                </svg>Emergency
+                <span class="ml-auto bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full font-semibold">3</span>
+            </a>
+            <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mt-4 mb-2">Clinical</p>
+            <a href="#"
+                class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 transition-all">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3a4 4 0 110 8 4 4 0 010-8zm0 10c2.67 0 8 1.34 8 4v1H4v-1c0-2.66 5.33-4 8-4z" />
+                </svg>Doctors
+            </a>
+            <a href="#"
+                class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 transition-all">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M21 7L9 19l-5.5-5.5 1.41-1.41L9 16.17 19.59 5.59 21 7z" />
+                </svg>Lab Tests
+            </a>
+            <a href="#"
+                class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 transition-all">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z" />
+                </svg>Pharmacy
+            </a>
+            <a href="#"
+                class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 transition-all">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M7 2v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-2V2h-2v2H9V2H7zm0 9H5V9h2v2zm0 4H5v-2h2v2zm4-4H9V9h2v2zm0 4H9v-2h2v2zm4-4h-2V9h2v2zm0 4h-2v-2h2v2zm2-11h-1V2h-2v2H9V2H7v2H6V2H4v2H3V2H1v20h22V2h-2v2z" />
+                </svg>Radiology
+            </a>
+            <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mt-4 mb-2">Finance & HR</p>
+            <a href="#"
+                class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 transition-all">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z" />
+                </svg>Billing
+            </a>
+            <a href="#"
+                class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 transition-all">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M20 6h-2.18c.07-.44.18-.88.18-1.34C18 2.55 15.45 0 12 0 8.55 0 6 2.55 6 4.66c0 .46.11.9.18 1.34H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2z" />
+                </svg>Payroll
+            </a>
+            <a href="#"
+                class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 transition-all">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
+                </svg>Reports
+            </a>
+            <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mt-4 mb-2">System</p>
+            <a href="#"
+                class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 transition-all">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" />
+                </svg>Security
+            </a>
+            <a href="#"
+                class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 transition-all">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96a7.04 7.04 0 00-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.47.47 0 00-.59.22L2.74 8.87a.48.48 0 00.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 00-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+                </svg>Settings
+            </a>
+        </nav>
+
+        <!-- User -->
+        <div class="p-4 border-t border-brand-100">
+            <div
+                class="flex items-center gap-3 p-3 rounded-xl bg-brand-50 cursor-pointer hover:bg-brand-100 transition-colors">
+                <div
+                    class="w-9 h-9 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white font-bold text-sm">
+                    AD</div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-semibold text-gray-800 truncate">Admin User</p>
+                    <p class="text-xs text-brand-600 truncate">Super Administrator</p>
+                </div>
+                <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z" />
+                </svg>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Overlay -->
+    <div id="overlay" onclick="toggleSidebar()"
+        class="fixed inset-0 bg-black/50 z-30 opacity-0 pointer-events-none lg:hidden"></div>
+
+    <!-- ───────────────────────────── MAIN ────────────────────────────── -->
+    <div class="flex-1 flex flex-col min-h-screen lg:ml-64">
+
+        <!-- HEADER -->
+        <header class="sticky top-0 z-20 bg-white border-b border-gray-100 shadow-sm">
+            <div class="flex items-center gap-4 px-4 sm:px-6 h-16">
+                <button onclick="toggleSidebar()"
+                    class="lg:hidden p-2 rounded-lg hover:bg-brand-50 text-gray-500 hover:text-brand-700 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <!-- Search -->
+                <div class="flex-1 max-w-md relative">
+                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input type="text" placeholder="Search patients, doctors, records…"
+                        class="w-full pl-10 pr-4 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent transition-all" />
+                </div>
+                <div class="flex items-center gap-2 ml-auto">
+                    <!-- Emergency Alert -->
+                    <button class="relative p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-500 transition-colors">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
+                        </svg>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full pulse-dot"></span>
+                    </button>
+                    <!-- Notifications -->
+                    <button
+                        class="relative p-2 rounded-xl hover:bg-brand-50 text-gray-500 hover:text-brand-700 transition-colors">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
+                        </svg>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-brand-500 rounded-full"></span>
+                    </button>
+                    <!-- Profile -->
+                    <div class="flex items-center gap-2 pl-2 border-l border-gray-100">
+                        <div
+                            class="w-8 h-8 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white font-bold text-xs">
+                            AD</div>
+                        <span class="hidden sm:block text-sm font-medium text-gray-700">Admin</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <main class="flex-1 p-4 sm:p-6" id="docs-main">
+            <!-- Hero intro -->
+            <div class="mb-8 p-6 rounded-2xl bg-gradient-to-r from-brand-700 to-brand-500 text-white shadow-lg">
+                <h1 class="text-2xl font-bold mb-1">MichuTech HMS — Admin Documentation</h1>
+                <p class="text-brand-100 text-sm">A complete guide to every module in the Hospital Management System.
+                    Use the sidebar to jump to a module.</p>
+            </div>
+
+            <!-- ── OVERVIEW ── -->
+            <section id="doc-dashboard" class="doc-section mb-10">
+                <div class="flex items-center gap-3 mb-4">
+                    <span
+                        class="w-8 h-8 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm">01</span>
+                    <h2 class="text-xl font-bold text-gray-900">Dashboard</h2>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="font-semibold text-brand-700 mb-1">What is it?</h3>
+                        <p class="text-sm text-gray-600">The Dashboard is the main landing page after login. It gives
+                            administrators, doctors, and staff a real-time bird's-eye view of the hospital — patient
+                            counts, active appointments, bed occupancy, and today's key stats — all in one place.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-brand-700 mb-2">How to use it</h3>
+                        <ol class="list-decimal list-inside text-sm text-gray-600 space-y-1">
+                            <li>Log in with your credentials — the dashboard loads automatically.</li>
+                            <li>Read the stat cards at the top for a quick daily summary.</li>
+                            <li>Use the charts to identify admission trends over the past 7 days.</li>
+                            <li>Click any stat card to navigate to its full module.</li>
+                            <li>Check bed occupancy to know which wards have capacity.</li>
+                        </ol>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                        <div class="bg-brand-50 rounded-xl p-3 text-center">
+                            <p class="text-xs text-gray-500">Access Level</p>
+                            <p class="font-semibold text-brand-700 text-sm">All Roles</p>
+                        </div>
+                        <div class="bg-brand-50 rounded-xl p-3 text-center">
+                            <p class="text-xs text-gray-500">Route</p>
+                            <p class="font-semibold text-brand-700 text-sm">/</p>
+                        </div>
+                        <div class="bg-brand-50 rounded-xl p-3 text-center">
+                            <p class="text-xs text-gray-500">Data Source</p>
+                            <p class="font-semibold text-brand-700 text-sm">Live API</p>
+                        </div>
+                        <div class="bg-brand-50 rounded-xl p-3 text-center">
+                            <p class="text-xs text-gray-500">Refresh</p>
+                            <p class="font-semibold text-brand-700 text-sm">Real-time</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── PATIENT CARE ── -->
+            <p class="text-xs font-bold uppercase tracking-widest text-brand-600 mb-4 pl-1">📋 Patient Care</p>
+
+            <section id="doc-patients" class="doc-section mb-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <span
+                        class="w-8 h-8 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm">02</span>
+                    <h2 class="text-xl font-bold text-gray-900">Patients</h2>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="font-semibold text-brand-700 mb-1">What is it?</h3>
+                        <p class="text-sm text-gray-600">The Patients module is your central registry for all patient
+                            records. It stores demographics, medical history, contact information, insurance details,
+                            and links to all visits, diagnoses, and treatments for every patient in the system.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-brand-700 mb-2">How to use it</h3>
+                        <ol class="list-decimal list-inside text-sm text-gray-600 space-y-1">
+                            <li>Navigate to <strong>Patients</strong> in the sidebar.</li>
+                            <li>Use the search bar to find a patient by name, ID, or phone number.</li>
+                            <li>Click <strong>+ New Patient</strong> to register a new patient — fill in name, DOB,
+                                gender, contact, and insurance.</li>
+                            <li>Click any patient row to open their full profile (visits, lab results, prescriptions).
+                            </li>
+                            <li>Use filters (ward, doctor, status) to narrow the list.</li>
+                            <li>Export the patient list as CSV from the top-right actions menu.</li>
+                        </ol>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800"><strong>⚠️
+                            Note:</strong> Patient records are protected under hospital privacy policy. Only staff with
+                        the <code>patients</code> module permission can view or modify records.</div>
+                </div>
+            </section>
+
+            <section id="doc-appointments" class="doc-section mb-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <span
+                        class="w-8 h-8 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm">03</span>
+                    <h2 class="text-xl font-bold text-gray-900">Appointments</h2>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="font-semibold text-brand-700 mb-1">What is it?</h3>
+                        <p class="text-sm text-gray-600">Appointments manages the scheduling of patient visits with
+                            doctors across all departments. It includes calendar views, time slot booking, rescheduling,
+                            cancellations, and automated reminders.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-brand-700 mb-2">How to use it</h3>
+                        <ol class="list-decimal list-inside text-sm text-gray-600 space-y-1">
+                            <li>Go to <strong>Appointments</strong> in the sidebar.</li>
+                            <li>Switch between <strong>List</strong>, <strong>Calendar</strong>, or
+                                <strong>Today's</strong> view.
+                            </li>
+                            <li>Click <strong>+ Book Appointment</strong> — select patient, doctor, department, date,
+                                and time slot.</li>
+                            <li>Confirm the booking; the patient and doctor receive a notification.</li>
+                            <li>To reschedule: open the appointment → click <strong>Reschedule</strong> → pick a new
+                                slot.</li>
+                            <li>Mark appointments as <em>Arrived</em>, <em>Completed</em>, or <em>No-Show</em> after the
+                                visit.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section id="doc-opd" class="doc-section mb-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <span
+                        class="w-8 h-8 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm">04</span>
+                    <h2 class="text-xl font-bold text-gray-900">OPD / IPD</h2>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="font-semibold text-brand-700 mb-1">What is it?</h3>
+                        <p class="text-sm text-gray-600"><strong>OPD (Outpatient Department)</strong> handles patients
+                            who visit for consultation without being admitted. <strong>IPD (Inpatient
+                                Department)</strong> manages patients who are formally admitted to a hospital bed,
+                            tracking their stay from admission to discharge.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-brand-700 mb-2">How to use it</h3>
+                        <ol class="list-decimal list-inside text-sm text-gray-600 space-y-1">
+                            <li><strong>OPD:</strong> Register walk-in or referred patients, assign a consultation
+                                doctor, and record the visit notes and prescription.</li>
+                            <li><strong>IPD:</strong> Click <strong>Admit Patient</strong> — select patient, ward,
+                                assigned doctor, and bed number.</li>
+                            <li>Monitor active IPD patients by ward — see vitals, diet, and treatment plans.</li>
+                            <li>When the patient is ready, initiate the discharge process from IPD (generates billing
+                                summary).</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section id="doc-emergency" class="doc-section mb-10">
+                <div class="flex items-center gap-3 mb-4">
+                    <span
+                        class="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center font-bold text-sm">05</span>
+                    <h2 class="text-xl font-bold text-gray-900">Emergency</h2>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-red-100 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="font-semibold text-red-600 mb-1">What is it?</h3>
+                        <p class="text-sm text-gray-600">The Emergency module tracks critical-care cases in real time.
+                            It manages triage levels, bed assignments in the Emergency Room, ambulance arrivals, and
+                            escalation to ICU or Surgery.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-red-600 mb-2">How to use it</h3>
+                        <ol class="list-decimal list-inside text-sm text-gray-600 space-y-1">
+                            <li>A new emergency case is created automatically when an ambulance is dispatched, or
+                                manually by ER staff.</li>
+                            <li>Assign a triage level: <span class="text-red-600 font-semibold">Critical</span>, <span
+                                    class="text-orange-500 font-semibold">Urgent</span>, <span
+                                    class="text-yellow-600 font-semibold">Semi-Urgent</span>, or <span
+                                    class="text-green-600 font-semibold">Non-Urgent</span>.</li>
+                            <li>Assign an ER bed and attending doctor.</li>
+                            <li>Update status in real time: <em>Under Treatment → Stabilised → Transfer /
+                                    Discharge</em>.</li>
+                            <li>Escalate to <strong>ICU</strong> or <strong>Surgery</strong> directly from the case
+                                record.</li>
+                        </ol>
+                    </div>
+                    <div class="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-800"><strong>🚨
+                            Alert:</strong> Emergency cases flagged as Critical send an instant push notification to the
+                        on-call doctor and head nurse.</div>
+                </div>
+            </section>
+
+            <!-- ── CLINICAL ── -->
+            <p class="text-xs font-bold uppercase tracking-widest text-brand-600 mb-4 pl-1">🩺 Clinical</p>
+
+            <section id="doc-doctors" class="doc-section mb-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <span
+                        class="w-8 h-8 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm">06</span>
+                    <h2 class="text-xl font-bold text-gray-900">Doctors</h2>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="font-semibold text-brand-700 mb-1">What is it?</h3>
+                        <p class="text-sm text-gray-600">The Doctors module is a directory of all medical professionals.
+                            It stores credentials, specialisations, department assignments, schedules, and patient load.
+                            Patients are linked to doctors, and appointment bookings pull from each doctor's
+                            availability.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-brand-700 mb-2">How to use it</h3>
+                        <ol class="list-decimal list-inside text-sm text-gray-600 space-y-1">
+                            <li>Navigate to <strong>Doctors</strong> → browse or search by name, department, or
+                                specialisation.</li>
+                            <li>Click <strong>+ Add Doctor</strong> to register a new physician — include licence
+                                number, degree, department, and weekly schedule.</li>
+                            <li>Click a doctor's profile to view current patients, appointment history, and shift
+                                schedule.</li>
+                            <li>Toggle a doctor's <em>Active / On Leave</em> status to block new bookings during
+                                absence.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section id="doc-lab" class="doc-section mb-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <span
+                        class="w-8 h-8 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm">07</span>
+                    <h2 class="text-xl font-bold text-gray-900">Lab Tests</h2>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="font-semibold text-brand-700 mb-1">What is it?</h3>
+                        <p class="text-sm text-gray-600">Lab Tests covers the full lifecycle of laboratory
+                            investigations — from a doctor's test order, sample collection, processing, and result
+                            entry, to the final report delivered to the patient's record.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-brand-700 mb-2">How to use it</h3>
+                        <ol class="list-decimal list-inside text-sm text-gray-600 space-y-1">
+                            <li>A doctor orders a test from the patient's record or from the Lab Tests module directly.
+                            </li>
+                            <li>Lab staff see the pending orders queue; mark orders as <em>Sample Collected</em>.</li>
+                            <li>Enter results when processing is complete.</li>
+                            <li>Mark the report as <em>Verified</em> — it is then visible to the ordering doctor and the
+                                patient profile.</li>
+                            <li>Critical values (e.g., dangerously high glucose) trigger an automatic alert to the
+                                physician.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section id="doc-pharmacy" class="doc-section mb-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <span
+                        class="w-8 h-8 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm">08</span>
+                    <h2 class="text-xl font-bold text-gray-900">Pharmacy</h2>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="font-semibold text-brand-700 mb-1">What is it?</h3>
+                        <p class="text-sm text-gray-600">The Pharmacy module manages the hospital's medication
+                            inventory, prescription dispensing, drug expiry tracking, and restocking alerts. It connects
+                            directly to doctor prescriptions to reduce manual entry errors.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-brand-700 mb-2">How to use it</h3>
+                        <ol class="list-decimal list-inside text-sm text-gray-600 space-y-1">
+                            <li>Prescriptions from doctors appear automatically in the Pharmacy queue.</li>
+                            <li>Pharmacist reviews the order, checks stock, and dispenses the medication.</li>
+                            <li>Mark the prescription as <em>Dispensed</em> — stock count reduces automatically.</li>
+                            <li>Manage drug inventory: add new drugs, set minimum stock thresholds, and receive
+                                low-stock alerts.</li>
+                            <li>Track expiry dates — expired drugs are flagged for removal.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section id="doc-radiology" class="doc-section mb-10">
+                <div class="flex items-center gap-3 mb-4">
+                    <span
+                        class="w-8 h-8 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm">09</span>
+                    <h2 class="text-xl font-bold text-gray-900">Radiology</h2>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="font-semibold text-brand-700 mb-1">What is it?</h3>
+                        <p class="text-sm text-gray-600">The Radiology module handles imaging orders (X-ray, CT scan,
+                            MRI, Ultrasound), scheduling with radiology technicians, uploading image files (DICOM or
+                            standard formats), and radiologist report generation.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-brand-700 mb-2">How to use it</h3>
+                        <ol class="list-decimal list-inside text-sm text-gray-600 space-y-1">
+                            <li>Doctor creates an imaging order from the patient's record.</li>
+                            <li>Radiology staff see the order in the queue, schedule the scan, and update status to
+                                <em>Scheduled → In Progress → Completed</em>.
+                            </li>
+                            <li>Upload the scan images and write the radiologist's report.</li>
+                            <li>Mark report as <em>Finalised</em> — it becomes available in the patient's medical
+                                record.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── FINANCE & HR ── -->
+            <p class="text-xs font-bold uppercase tracking-widest text-brand-600 mb-4 pl-1">💰 Finance & HR</p>
+
+            <section id="doc-billing" class="doc-section mb-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <span
+                        class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm">10</span>
+                    <h2 class="text-xl font-bold text-gray-900">Billing</h2>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="font-semibold text-amber-700 mb-1">What is it?</h3>
+                        <p class="text-sm text-gray-600">Billing consolidates all charges for a patient's visit —
+                            consultation fees, lab tests, medicines, procedures, room charges, and radiology — into a
+                            single invoice. It supports cash, insurance, and mobile payment (Telebirr, CBE Birr).</p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-amber-700 mb-2">How to use it</h3>
+                        <ol class="list-decimal list-inside text-sm text-gray-600 space-y-1">
+                            <li>Charges are added automatically as services are rendered (pharmacy dispenses, lab
+                                results, procedures).</li>
+                            <li>Go to <strong>Billing</strong> → search for the patient → open their active bill.</li>
+                            <li>Review line items, apply insurance deductions or discounts if applicable.</li>
+                            <li>Click <strong>Generate Invoice</strong> → print or send to patient via SMS/email.</li>
+                            <li>Record the payment method and mark the invoice as <em>Paid</em>.</li>
+                            <li>Partial payments are tracked; a balance due is carried forward.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section id="doc-payroll" class="doc-section mb-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <span
+                        class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm">11</span>
+                    <h2 class="text-xl font-bold text-gray-900">Payroll</h2>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="font-semibold text-amber-700 mb-1">What is it?</h3>
+                        <p class="text-sm text-gray-600">The Payroll module automates salary calculation for all
+                            hospital staff with full Ethiopian tax compliance — income tax (progressive rates), pension
+                            contributions (7% employee + 11% employer), and custom allowances or deductions. It
+                            generates printable payslips.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-amber-700 mb-2">How to use it</h3>
+                        <ol class="list-decimal list-inside text-sm text-gray-600 space-y-1">
+                            <li>Go to <strong>Payroll</strong> → select the pay period (month).</li>
+                            <li>Click <strong>Run Payroll</strong> — the system calculates gross pay, tax, pension, and
+                                net pay for all active staff.</li>
+                            <li>Review the payroll summary; adjust any individual deductions or allowances.</li>
+                            <li>Approve the payroll run → generate payslips (PDF per employee).</li>
+                            <li>Export a bank transfer file for bulk payment processing.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section id="doc-reports" class="doc-section mb-10">
+                <div class="flex items-center gap-3 mb-4">
+                    <span
+                        class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm">12</span>
+                    <h2 class="text-xl font-bold text-gray-900">Reports</h2>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="font-semibold text-amber-700 mb-1">What is it?</h3>
+                        <p class="text-sm text-gray-600">Reports provides management-level analytics across all modules
+                            — patient admission trends, revenue summaries, department performance, doctor productivity,
+                            pharmacy consumption, and more. Reports can be exported as PDF or Excel.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-amber-700 mb-2">How to use it</h3>
+                        <ol class="list-decimal list-inside text-sm text-gray-600 space-y-1">
+                            <li>Go to <strong>Reports</strong> → choose a report type from the category list.</li>
+                            <li>Set the date range and any filters (department, doctor, ward).</li>
+                            <li>Click <strong>Generate</strong> — the report renders with charts and summary tables.
+                            </li>
+                            <li>Click <strong>Export PDF</strong> or <strong>Export Excel</strong> to download.</li>
+                            <li>Schedule recurring reports (weekly / monthly) via the <em>Scheduled Reports</em> tab.
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── SYSTEM ── -->
+            <p class="text-xs font-bold uppercase tracking-widest text-brand-600 mb-4 pl-1">⚙️ System</p>
+
+            <section id="doc-security" class="doc-section mb-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <span
+                        class="w-8 h-8 rounded-lg bg-gray-100 text-gray-700 flex items-center justify-center font-bold text-sm">13</span>
+                    <h2 class="text-xl font-bold text-gray-900">Security</h2>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="font-semibold text-gray-700 mb-1">What is it?</h3>
+                        <p class="text-sm text-gray-600">The Security module provides a complete audit trail and
+                            role-based access control (RBAC) panel. Admins can see every login, data change, and module
+                            access event. CCTV integration and physical security logs may also be attached.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-700 mb-2">How to use it</h3>
+                        <ol class="list-decimal list-inside text-sm text-gray-600 space-y-1">
+                            <li>Navigate to <strong>Security</strong> → view the audit log (who did what, and when).
+                            </li>
+                            <li>Use the <strong>Role Management</strong> tab to create or edit roles (e.g.,
+                                Receptionist, Nurse, Doctor, Admin).</li>
+                            <li>Assign modules to each role — a Nurse role can access Patients and Lab but not Payroll.
+                            </li>
+                            <li>Force-logout any active session from the <em>Active Sessions</em> tab.</li>
+                            <li>Set password policies (expiry, complexity) under <em>Policy Settings</em>.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section id="doc-settings" class="doc-section mb-10">
+                <div class="flex items-center gap-3 mb-4">
+                    <span
+                        class="w-8 h-8 rounded-lg bg-gray-100 text-gray-700 flex items-center justify-center font-bold text-sm">14</span>
+                    <h2 class="text-xl font-bold text-gray-900">Settings</h2>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="font-semibold text-gray-700 mb-1">What is it?</h3>
+                        <p class="text-sm text-gray-600">Settings is the system-wide configuration panel. It covers
+                            hospital profile details, notification preferences, API integrations (payment gateways, SMS
+                            provider), theme, language, and backup settings.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-700 mb-2">How to use it</h3>
+                        <ol class="list-decimal list-inside text-sm text-gray-600 space-y-1">
+                            <li>Go to <strong>Settings</strong> in the sidebar.</li>
+                            <li><strong>Hospital Profile:</strong> Update hospital name, address, logo, and contact
+                                details.</li>
+                            <li><strong>Notifications:</strong> Enable/disable SMS or email alerts per event type.</li>
+                            <li><strong>Integrations:</strong> Add API keys for Telebirr, CBE Birr, or SMS gateway.</li>
+                            <li><strong>Backup:</strong> Schedule daily database backups or trigger a manual backup to
+                                cloud storage.</li>
+                            <li>Save changes — most settings take effect immediately without a restart.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Dashboard Overview</h1>
+            <p class="text-sm text-gray-500 mt-0.5">Tuesday, 24 February 2026 — Welcome back, Admin</p>
+        </div>
+        <button
+            class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-brand-600 to-brand-500 text-white text-sm font-semibold rounded-xl shadow-md hover:shadow-lg hover:from-brand-700 hover:to-brand-600 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            New Patient
+        </button>
+    </div>
+
+    <!-- ── STAT CARDS ── -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+        <div class="stat-card bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+                <div class="w-11 h-11 rounded-xl bg-brand-50 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-brand-600" fill="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+                    </svg>
+                </div>
+                <span class="text-xs font-semibold text-brand-600 bg-brand-50 px-2.5 py-1 rounded-full">+12%</span>
+            </div>
+            <p class="text-3xl font-bold text-gray-900">1,248</p>
+            <p class="text-sm text-gray-500 mt-1">Total Patients</p>
+            <div class="mt-3 h-1 bg-gray-100 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-brand-400 to-brand-600 rounded-full" style="width:72%">
+                </div>
+            </div>
+        </div>
+        <div class="stat-card bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+                <div class="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z" />
+                    </svg>
+                </div>
+                <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">+8%</span>
+            </div>
+            <p class="text-3xl font-bold text-gray-900">342</p>
+            <p class="text-sm text-gray-500 mt-1">Appointments Today</p>
+            <div class="mt-3 h-1 bg-gray-100 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-blue-400 to-blue-600 rounded-full" style="width:55%">
+                </div>
+            </div>
+        </div>
+        <div class="stat-card bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+                <div class="w-11 h-11 rounded-xl bg-purple-50 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3a4 4 0 110 8 4 4 0 010-8z" />
+                    </svg>
+                </div>
+                <span class="text-xs font-semibold text-purple-600 bg-purple-50 px-2.5 py-1 rounded-full">+5%</span>
+            </div>
+            <p class="text-3xl font-bold text-gray-900">86</p>
+            <p class="text-sm text-gray-500 mt-1">Active Doctors</p>
+            <div class="mt-3 h-1 bg-gray-100 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-purple-400 to-purple-600 rounded-full" style="width:86%">
+                </div>
+            </div>
+        </div>
+        <div class="stat-card bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+                <div class="w-11 h-11 rounded-xl bg-amber-50 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-amber-600" fill="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16C7.02 5.58 5.5 6.84 5.5 8.77c0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z" />
+                    </svg>
+                </div>
+                <span class="text-xs font-semibold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full">+18%</span>
+            </div>
+            <p class="text-3xl font-bold text-gray-900">ETB 824K</p>
+            <p class="text-sm text-gray-500 mt-1">Revenue This Month</p>
+            <div class="mt-3 h-1 bg-gray-100 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-amber-400 to-amber-600 rounded-full" style="width:68%">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── CHARTS + ACTIVITY ROW ── -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+        <!-- Bar Chart -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <h2 class="font-bold text-gray-800">Patient Admissions</h2>
+                    <p class="text-xs text-gray-400 mt-0.5">Last 7 days</p>
+                </div>
+                <select
+                    class="text-xs border border-gray-200 rounded-lg px-2 py-1.5 text-gray-500 focus:outline-none focus:ring-2 focus:ring-brand-300">
+                    <option>This Week</option>
+                    <option>This Month</option>
+                    <option>This Year</option>
+                </select>
+            </div>
+            <div class="flex items-end gap-2 h-40">
+                <div class="flex flex-col items-center gap-1 flex-1">
+                    <div class="bar w-full bg-gradient-to-t from-brand-600 to-brand-400 rounded-t-lg"
+                        style="height:55%"></div>
+                    <span class="text-xs text-gray-400">Mon</span>
+                </div>
+                <div class="flex flex-col items-center gap-1 flex-1">
+                    <div class="bar w-full bg-gradient-to-t from-brand-600 to-brand-400 rounded-t-lg"
+                        style="height:80%"></div>
+                    <span class="text-xs text-gray-400">Tue</span>
+                </div>
+                <div class="flex flex-col items-center gap-1 flex-1">
+                    <div class="bar w-full bg-gradient-to-t from-brand-600 to-brand-400 rounded-t-lg"
+                        style="height:65%"></div>
+                    <span class="text-xs text-gray-400">Wed</span>
+                </div>
+                <div class="flex flex-col items-center gap-1 flex-1">
+                    <div class="bar w-full bg-gradient-to-t from-brand-300 to-brand-200 rounded-t-lg"
+                        style="height:90%"></div>
+                    <span class="text-xs text-gray-400">Thu</span>
+                </div>
+                <div class="flex flex-col items-center gap-1 flex-1">
+                    <div class="bar w-full bg-gradient-to-t from-brand-600 to-brand-400 rounded-t-lg"
+                        style="height:70%"></div>
+                    <span class="text-xs text-gray-400">Fri</span>
+                </div>
+                <div class="flex flex-col items-center gap-1 flex-1">
+                    <div class="bar w-full bg-gradient-to-t from-brand-600 to-brand-400 rounded-t-lg"
+                        style="height:40%"></div>
+                    <span class="text-xs text-gray-400">Sat</span>
+                </div>
+                <div class="flex flex-col items-center gap-1 flex-1">
+                    <div class="bar w-full bg-gradient-to-t from-brand-600 to-brand-400 rounded-t-lg"
+                        style="height:30%"></div>
+                    <span class="text-xs text-gray-400">Sun</span>
+                </div>
+            </div>
+        </div>
+        <!-- Donut + quick stats -->
+        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+            <h2 class="font-bold text-gray-800 mb-1">Bed Occupancy</h2>
+            <p class="text-xs text-gray-400 mb-4">Current status</p>
+            <div class="flex items-center justify-center mb-4">
+                <svg viewBox="0 0 36 36" class="w-32 h-32 -rotate-90">
+                    <circle cx="18" cy="18" r="15.91549430918954" fill="none" stroke="#f0fdf4" stroke-width="3.5" />
+                    <circle cx="18" cy="18" r="15.91549430918954" fill="none" stroke="#4ade80" stroke-width="3.5"
+                        stroke-dasharray="72 28" stroke-linecap="round" />
+                    <circle cx="18" cy="18" r="15.91549430918954" fill="none" stroke="#16a34a" stroke-width="3.5"
+                        stroke-dasharray="20 80" stroke-dashoffset="-72" stroke-linecap="round" />
+                    <text x="18" y="20.5" text-anchor="middle" class="rotate-90 origin-center" fill="#166534"
+                        font-size="7" font-weight="bold" transform="rotate(90 18 18)">72%</text>
+                </svg>
+            </div>
+            <div class="space-y-2">
+                <div class="flex items-center justify-between text-sm"><span class="flex items-center gap-2"><span
+                            class="w-3 h-3 rounded-full bg-brand-400 inline-block"></span>Occupied</span><span
+                        class="font-semibold text-gray-700">144 beds</span></div>
+                <div class="flex items-center justify-between text-sm"><span class="flex items-center gap-2"><span
+                            class="w-3 h-3 rounded-full bg-brand-700 inline-block"></span>ICU</span><span
+                        class="font-semibold text-gray-700">40 beds</span></div>
+                <div class="flex items-center justify-between text-sm"><span class="flex items-center gap-2"><span
+                            class="w-3 h-3 rounded-full bg-brand-100 border border-brand-200 inline-block"></span>Available</span><span
+                        class="font-semibold text-gray-700">56 beds</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── BOTTOM ROW: Table + Activity ── -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <!-- Recent Patients Table -->
+        <div class="xl:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+                <h2 class="font-bold text-gray-800">Recent Patients</h2>
+                <a href="#" class="text-xs font-semibold text-brand-600 hover:text-brand-700 transition-colors">View
+                    All
+                    →</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="bg-brand-50 text-left">
+                            <th class="px-5 py-3 text-xs font-semibold text-brand-700 uppercase">Patient</th>
+                            <th class="px-5 py-3 text-xs font-semibold text-brand-700 uppercase">Doctor</th>
+                            <th class="px-5 py-3 text-xs font-semibold text-brand-700 uppercase">Department</th>
+                            <th class="px-5 py-3 text-xs font-semibold text-brand-700 uppercase">Status</th>
+                            <th class="px-5 py-3 text-xs font-semibold text-brand-700 uppercase">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-5 py-3.5">
+                                <div class="flex items-center gap-2">
+                                    <div
+                                        class="w-8 h-8 rounded-full bg-brand-100 text-brand-700 font-semibold text-xs flex items-center justify-center">
+                                        AM</div><span class="font-medium text-gray-800">Abebe Mengistu</span>
+                                </div>
+                            </td>
+                            <td class="px-5 py-3.5 text-gray-500">Dr. Kebede</td>
+                            <td class="px-5 py-3.5 text-gray-500">Cardiology</td>
+                            <td class="px-5 py-3.5"><span
+                                    class="px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-100 text-brand-700">Admitted</span>
+                            </td>
+                            <td class="px-5 py-3.5 text-gray-400">Feb 24</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-5 py-3.5">
+                                <div class="flex items-center gap-2">
+                                    <div
+                                        class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-semibold text-xs flex items-center justify-center">
+                                        ST</div><span class="font-medium text-gray-800">Sara Tesfaye</span>
+                                </div>
+                            </td>
+                            <td class="px-5 py-3.5 text-gray-500">Dr. Worku</td>
+                            <td class="px-5 py-3.5 text-gray-500">Pediatrics</td>
+                            <td class="px-5 py-3.5"><span
+                                    class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">Pending</span>
+                            </td>
+                            <td class="px-5 py-3.5 text-gray-400">Feb 24</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-5 py-3.5">
+                                <div class="flex items-center gap-2">
+                                    <div
+                                        class="w-8 h-8 rounded-full bg-purple-100 text-purple-700 font-semibold text-xs flex items-center justify-center">
+                                        DM</div><span class="font-medium text-gray-800">Dawit Mekuria</span>
+                                </div>
+                            </td>
+                            <td class="px-5 py-3.5 text-gray-500">Dr. Yonas</td>
+                            <td class="px-5 py-3.5 text-gray-500">Surgery</td>
+                            <td class="px-5 py-3.5"><span
+                                    class="px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">Emergency</span>
+                            </td>
+                            <td class="px-5 py-3.5 text-gray-400">Feb 23</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-5 py-3.5">
+                                <div class="flex items-center gap-2">
+                                    <div
+                                        class="w-8 h-8 rounded-full bg-teal-100 text-teal-700 font-semibold text-xs flex items-center justify-center">
+                                        HL</div><span class="font-medium text-gray-800">Helen Lemma</span>
+                                </div>
+                            </td>
+                            <td class="px-5 py-3.5 text-gray-500">Dr. Muluken</td>
+                            <td class="px-5 py-3.5 text-gray-500">OB-GYN</td>
+                            <td class="px-5 py-3.5"><span
+                                    class="px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">Discharged</span>
+                            </td>
+                            <td class="px-5 py-3.5 text-gray-400">Feb 23</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-5 py-3.5">
+                                <div class="flex items-center gap-2">
+                                    <div
+                                        class="w-8 h-8 rounded-full bg-orange-100 text-orange-700 font-semibold text-xs flex items-center justify-center">
+                                        BG</div><span class="font-medium text-gray-800">Bereket Girma</span>
+                                </div>
+                            </td>
+                            <td class="px-5 py-3.5 text-gray-500">Dr. Alemu</td>
+                            <td class="px-5 py-3.5 text-gray-500">Neurology</td>
+                            <td class="px-5 py-3.5"><span
+                                    class="px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-100 text-brand-700">Admitted</span>
+                            </td>
+                            <td class="px-5 py-3.5 text-gray-400">Feb 22</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Quick Activity Feed -->
+        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+            <h2 class="font-bold text-gray-800 mb-4">Recent Activity</h2>
+            <div class="space-y-4">
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 rounded-full bg-brand-100 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-4 h-4 text-brand-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-800">New patient registered</p>
+                        <p class="text-xs text-gray-400">Abebe Mengistu · 5 min ago</p>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-2 .9-2 2L3 19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-800">Appointment confirmed</p>
+                        <p class="text-xs text-gray-400">Dr. Kebede — 10:30 AM · 12 min ago</p>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-4 h-4 text-red-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-800">Emergency admitted</p>
+                        <p class="text-xs text-gray-400">ICU — Bed 12 · 28 min ago</p>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-4 h-4 text-amber-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M21 7L9 19l-5.5-5.5 1.41-1.41L9 16.17 19.59 5.59 21 7z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-800">Lab result ready</p>
+                        <p class="text-xs text-gray-400">CBC — Patient #1042 · 45 min ago</p>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16C7.02 5.58 5.5 6.84 5.5 8.77c0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-800">Invoice generated</p>
+                        <p class="text-xs text-gray-400">ETB 4,500 — Helen Lemma · 1h ago</p>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-4 h-4 text-purple-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-800">Access permission updated</p>
+                        <p class="text-xs text-gray-400">Nurse role — Dr. Worku · 2h ago</p>
+                    </div>
+                </div>
+            </div>
+            <button
+                class="w-full mt-5 text-xs font-semibold text-brand-600 hover:text-brand-700 border border-brand-200 rounded-xl py-2 hover:bg-brand-50 transition-all">Load
+                More Activity</button>
+        </div>
+    </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="px-6 py-4 border-t border-gray-100 bg-white">
+        <p class="text-xs text-center text-gray-400">© 2026 <span class="font-semibold text-brand-600">MichuTech
+                HMS</span> · All rights reserved · Made by Kaleb Eyasu Tekia</p>
+    </footer>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const s = document.getElementById('sidebar');
+            const o = document.getElementById('overlay');
+            const open = !s.classList.contains('-translate-x-full');
+            if (open) {
+                s.classList.add('-translate-x-full');
+                o.classList.remove('opacity-100', 'pointer-events-auto');
+                o.classList.add('opacity-0', 'pointer-events-none');
+            } else {
+                s.classList.remove('-translate-x-full');
+                o.classList.add('opacity-100', 'pointer-events-auto');
+                o.classList.remove('opacity-0', 'pointer-events-none');
+            }
+        }
+        // Highlight active sidebar link on click
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            link.addEventListener('click', e => {
+                document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+                e.currentTarget.classList.add('active');
+            });
+        });
+    </script>
+</body>
+
+</html>
